@@ -1,6 +1,6 @@
 import { capPartialEscapeTail } from '../escape/terminal-partial-escape-tail'
 import { parseXColorSpec } from './terminal-view-attributes'
-import { findCsiFinalByteIndex } from './terminal-reply-query-extraction'
+import { findCsiFinalByteIndex, isXtversionQuerySequence } from './terminal-reply-query-extraction'
 import { parseTerminalOscColorQuery, parseTerminalOscTerminator } from './terminal-osc-color-reply'
 
 const ESC = '\x1b'
@@ -50,7 +50,7 @@ export function isReplayableCsi(sequence: string): boolean {
     sequence === '\x1b[6n' ||
     sequence === '\x1b[?6n' ||
     sequence === '\x1b[?996n' ||
-    sequence === '\x1b[>q' ||
+    isXtversionQuerySequence(sequence) ||
     sequence === '\x1b[14t' ||
     sequence === '\x1b[16t' ||
     sequence === '\x1b[18t' ||

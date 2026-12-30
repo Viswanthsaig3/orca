@@ -11,7 +11,8 @@ import {
 } from '../../../../../../shared/terminal/protocol/queries/terminal-reply-query-scan'
 import {
   isPrimaryDeviceAttributesQuerySequence,
-  isTerminalPixelSizeQuerySequence
+  isTerminalPixelSizeQuerySequence,
+  isXtversionQuerySequence
 } from '../../../../../../shared/terminal/protocol/queries/terminal-reply-query-extraction'
 import { flushTerminalOutput } from '@/lib/pane-manager/terminal-output/pane-terminal-output-scheduler'
 import { writeXtermParseBarrier } from '@/lib/pane-manager/terminal-output/xterm-parse-barrier'
@@ -96,6 +97,7 @@ export function bindHiddenOutputRestoreChunk(session: HiddenOutputRestoreChunkSe
     const answeredQueries = scan.queries.filter(
       (query) =>
         isTerminalPixelSizeQuerySequence(query.data) ||
+        isXtversionQuerySequence(query.data) ||
         isPrimaryDeviceAttributesQuerySequence(query.data)
     )
     if (answeredQueries.length > 0) {
@@ -111,7 +113,9 @@ export function bindHiddenOutputRestoreChunk(session: HiddenOutputRestoreChunkSe
           return
         }
         for (const query of answeredQueries) {
-          if (
+          if (isXtversionQuerySequence(query.data)) {
+            session.sendDesktopQueryReplyImmediate('\x1bP>|xterm.js(6.0.0)\x1b\\')
+          } else if (
             !replyTerminalPixelSizeQuery(
               session.pane.terminal,
               session.sendDesktopQueryReplyImmediate,
